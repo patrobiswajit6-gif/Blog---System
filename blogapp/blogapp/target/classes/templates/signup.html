@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Bloggy</title>
+  <meta name="description" content="Create a free Bloggy account and start sharing your ideas.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="/login">✦ Bloggy</a>
+    <div class="navbar-links">
+      <a href="/login">Sign In</a>
+    </div>
+  </nav>
+
+  <!-- Auth Card -->
+  <div class="auth-container">
+    <div class="auth-card">
+      <span class="auth-logo">✦ Bloggy</span>
+      <h2>Create an account</h2>
+      <p class="auth-subtitle">Join Bloggy and share your thoughts with the world.</p>
+
+      <form action="/signup" method="post" id="signupForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username"
+                 placeholder="Choose a username" required
+                 autocomplete="username" minlength="3">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password"
+                 placeholder="Create a strong password" required
+                 autocomplete="new-password" minlength="6">
+        </div>
+
+        <!-- Password strength bar -->
+        <div class="pwd-strength-wrapper" id="pwdStrengthWrapper" style="margin-bottom:14px; display:none;">
+          <div style="display:flex; gap:4px; margin-bottom:4px;">
+            <div class="pwd-bar" id="bar1" style="height:4px; flex:1; border-radius:4px; background:var(--clr-border); transition:background 0.3s;"></div>
+            <div class="pwd-bar" id="bar2" style="height:4px; flex:1; border-radius:4px; background:var(--clr-border); transition:background 0.3s;"></div>
+            <div class="pwd-bar" id="bar3" style="height:4px; flex:1; border-radius:4px; background:var(--clr-border); transition:background 0.3s;"></div>
+          </div>
+          <small id="pwdLabel" style="color:var(--clr-muted); font-size:0.75rem;"></small>
+        </div>
+
+        <button type="submit" id="signupBtn">
+          <span id="signupBtnText">Create Account →</span>
+        </button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <span class="auth-footer">
+        Already have an account?
+        <a href="/login">Sign in</a>
+      </span>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const pwdInput   = document.getElementById('password');
+    const wrapper    = document.getElementById('pwdStrengthWrapper');
+    const bar1       = document.getElementById('bar1');
+    const bar2       = document.getElementById('bar2');
+    const bar3       = document.getElementById('bar3');
+    const pwdLabel   = document.getElementById('pwdLabel');
+    const form       = document.getElementById('signupForm');
+    const btn        = document.getElementById('signupBtn');
+    const btnText    = document.getElementById('signupBtnText');
+
+    pwdInput.addEventListener('input', () => {
+      const val = pwdInput.value;
+      wrapper.style.display = val.length > 0 ? 'block' : 'none';
+      const score = getScore(val);
+      const colors = ['#ef4444', '#f59e0b', '#10b981'];
+      const labels = ['Weak', 'Fair', 'Strong'];
+      [bar1, bar2, bar3].forEach((b, i) => {
+        b.style.background = i < score ? colors[score - 1] : 'var(--clr-border)';
+      });
+      pwdLabel.textContent = labels[score - 1] || '';
+      pwdLabel.style.color = colors[score - 1] || 'var(--clr-muted)';
+    });
+
+    function getScore(p) {
+      let s = 0;
+      if (p.length >= 6) s++;
+      if (p.length >= 10) s++;
+      if (/[^a-zA-Z0-9]/.test(p) || /[0-9]/.test(p)) s++;
+      return Math.min(s, 3);
+    }
+
+    form.addEventListener('submit', () => {
+      btnText.textContent = 'Creating account…';
+      btn.disabled = true;
+    });
+  </script>
+</body>
+</html>

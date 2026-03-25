@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Write a Post — Bloggy</title>
+  <meta name="description" content="Compose and publish a new blog post on Bloggy.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="/blogs">✦ Bloggy</a>
+    <div class="navbar-links">
+      <a href="/blogs">← Back to Feed</a>
+      <a href="/login" style="margin-left:8px;" onclick="return confirm('Are you sure you want to log out?')">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Add Blog Card -->
+  <div class="add-blog-container">
+    <div class="add-blog-card">
+      <h2>Write a New Post</h2>
+      <p class="subtitle">Share your thoughts, ideas, or tutorials with the community.</p>
+
+      <form action="/add" method="post" id="addBlogForm">
+
+        <div class="form-group">
+          <label for="title">Post Title</label>
+          <input type="text" id="title" name="title"
+                 placeholder="Enter a captivating title…" required
+                 maxlength="120" autocomplete="off">
+          <div class="char-counter"><span id="titleCount">0</span> / 120</div>
+        </div>
+
+        <div class="form-group">
+          <label for="content">Content</label>
+          <textarea id="content" name="content"
+                    placeholder="Write your story here… (supports plain text)"
+                    required rows="10" maxlength="5000"></textarea>
+          <div class="char-counter"><span id="contentCount">0</span> / 5000</div>
+        </div>
+
+        <div class="form-group">
+          <label for="userId">Your User ID</label>
+          <input type="number" id="userId" name="userId"
+                 placeholder="Enter your user ID" required min="1">
+        </div>
+
+        <!-- Preview toggle -->
+        <div style="margin-bottom: 18px;">
+          <button type="button" class="btn-outline" id="previewBtn" onclick="togglePreview()" style="width:auto; padding: 9px 20px; font-size:0.875rem;">
+            👁 Preview
+          </button>
+        </div>
+
+        <!-- Live preview panel -->
+        <div id="previewPanel" style="display:none; background:rgba(255,255,255,0.03); border:1px solid var(--clr-border); border-radius:var(--radius-sm); padding:20px; margin-bottom:20px; text-align:left;">
+          <h3 id="previewTitle" style="font-size:1.2rem; font-weight:700; color:var(--clr-text); margin-bottom:10px;">—</h3>
+          <p id="previewContent" style="font-size:0.9rem; color:var(--clr-muted); line-height:1.75; white-space:pre-wrap;">—</p>
+        </div>
+
+        <button type="submit" id="submitBtn">
+          <span id="submitBtnText">Publish Post 🚀</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // ── Character counters ────────────────────────────────
+    const titleInput   = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    const titleCount   = document.getElementById('titleCount');
+    const contentCount = document.getElementById('contentCount');
+
+    titleInput.addEventListener('input', () => {
+      titleCount.textContent = titleInput.value.length;
+    });
+
+    contentInput.addEventListener('input', () => {
+      contentCount.textContent = contentInput.value.length;
+      if (document.getElementById('previewPanel').style.display !== 'none') {
+        updatePreview();
+      }
+    });
+
+    // ── Preview toggle ────────────────────────────────────
+    function updatePreview() {
+      document.getElementById('previewTitle').textContent   = titleInput.value   || '—';
+      document.getElementById('previewContent').textContent = contentInput.value || '—';
+    }
+
+    function togglePreview() {
+      const panel = document.getElementById('previewPanel');
+      const btn   = document.getElementById('previewBtn');
+      const hidden = panel.style.display === 'none';
+      panel.style.display = hidden ? 'block' : 'none';
+      btn.textContent = hidden ? '✕ Close Preview' : '👁 Preview';
+      if (hidden) updatePreview();
+    }
+
+    titleInput.addEventListener('input', () => {
+      if (document.getElementById('previewPanel').style.display !== 'none') updatePreview();
+    });
+
+    // ── Submit loading state ──────────────────────────────
+    const form    = document.getElementById('addBlogForm');
+    const btn     = document.getElementById('submitBtn');
+    const btnText = document.getElementById('submitBtnText');
+
+    form.addEventListener('submit', (e) => {
+      if (!titleInput.value.trim() || !contentInput.value.trim()) return;
+      btnText.textContent = 'Publishing…';
+      btn.disabled = true;
+    });
+  </script>
+</body>
+</html>

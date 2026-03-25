@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Bloggy</title>
+  <meta name="description" content="Discover blog posts from the Bloggy community.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="/blogs">✦ Bloggy</a>
+    <div class="navbar-links">
+      <a href="/add" class="btn-primary">＋ Write Post</a>
+      <a href="/login" style="margin-left:8px;" onclick="return confirm('Are you sure you want to log out?')">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="page-hero">
+    <h1>Explore Stories</h1>
+    <p>Ideas, tutorials, and perspectives from our community.</p>
+  </section>
+
+  <!-- Search -->
+  <div class="search-bar-wrapper">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search posts by title or content…" autocomplete="off">
+    </div>
+  </div>
+
+  <!-- Blog Section -->
+  <section class="blogs-section">
+    <div class="blogs-header">
+      <h2>Latest Posts</h2>
+      <span class="blog-count" id="blogCount"></span>
+    </div>
+
+    <div class="blog-grid" id="blogGrid" th:if="${blogs != null}">
+
+      <div th:each="b : ${blogs}"
+           class="blog-card"
+           th:data-title="${b.title}"
+           th:data-content="${b.content}">
+        <!-- Card top accent bar done via CSS ::before -->
+
+        <!-- Author meta -->
+        <div class="blog-card-meta">
+          <div class="blog-card-avatar" th:text="${b.user != null ? #strings.substring(b.user.username, 0, 1).toUpperCase() : 'A'}">A</div>
+          <span class="blog-card-author" th:text="${b.user != null ? b.user.username : 'Anonymous'}">Author</span>
+        </div>
+
+        <!-- Title -->
+        <div class="blog-card-title" th:text="${b.title}">Blog Title</div>
+
+        <!-- Excerpt -->
+        <div class="blog-card-excerpt" th:text="${b.content}">Blog content preview goes here...</div>
+
+        <!-- Footer -->
+        <div class="blog-card-footer">
+          <span class="blog-card-tag">Blog</span>
+          <span class="blog-card-read-time" th:text="${b.content != null ? (#strings.length(b.content) / 200) + ' min read' : '1 min read'}">1 min read</span>
+        </div>
+      </div>
+
+      <!-- Empty state (shown when no blogs exist) -->
+      <div class="empty-state" th:if="${#lists.isEmpty(blogs)}">
+        <span class="empty-icon">📝</span>
+        <h3>No posts yet</h3>
+        <p>Be the first to <a href="/add">write something</a>!</p>
+      </div>
+    </div>
+
+    <!-- Fallback when blogs list is null -->
+    <div class="blog-grid" th:if="${blogs == null}">
+      <div class="empty-state">
+        <span class="empty-icon">📭</span>
+        <h3>Nothing here yet</h3>
+        <p><a href="/add">Write the first post →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // ── Search / filter ──────────────────────────────────
+    const searchInput = document.getElementById('searchInput');
+    const blogGrid    = document.getElementById('blogGrid');
+    const blogCount   = document.getElementById('blogCount');
+
+    function updateCards() {
+      if (!blogGrid) return;
+      const q = searchInput.value.toLowerCase().trim();
+      const cards = blogGrid.querySelectorAll('.blog-card');
+      let visible = 0;
+      cards.forEach(card => {
+        const title   = (card.dataset.title   || '').toLowerCase();
+        const content = (card.dataset.content || '').toLowerCase();
+        const match   = !q || title.includes(q) || content.includes(q);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      blogCount.textContent = visible + (visible === 1 ? ' post' : ' posts');
+    }
+
+    searchInput.addEventListener('input', updateCards);
+    updateCards(); // run once on load
+
+    // ── Toast helper ─────────────────────────────────────
+    function showToast(message, type = 'success') {
+      const tc = document.getElementById('toastContainer');
+      const t  = document.createElement('div');
+      t.className = 'toast ' + type;
+      t.innerHTML = (type === 'success' ? '✓' : '✕') + ' ' + message;
+      tc.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+
+    // Show saved toast if redirected from add-blog
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('posted')) showToast('Your post was published! 🎉');
+
+    // ── Card click → expand (simple read-more) ──────────
+    document.querySelectorAll('.blog-card').forEach(card => {
+      const excerpt = card.querySelector('.blog-card-excerpt');
+      card.addEventListener('click', () => {
+        const expanded = card.classList.toggle('expanded');
+        if (excerpt) {
+          excerpt.style.webkitLineClamp = expanded ? 'unset' : '3';
+          excerpt.style.display = expanded ? 'block' : '-webkit-box';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
